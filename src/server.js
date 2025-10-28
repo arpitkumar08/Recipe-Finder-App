@@ -3,8 +3,14 @@ import { ENV } from './config/env.js'
 import { db } from "./config/db.js"
 import { favouritesTable } from './db/schema.js'
 import { and, eq } from 'drizzle-orm'
+import job from './config/cron.js'
+
+
+
 const app = express()
 const PORT = ENV.PORT || 8001
+
+if(ENV.NODE_ENV === 'production') job.start()
 
 app.use(express.json())
 
@@ -46,14 +52,12 @@ app.get("/api/favourites/:userId", async (req, res) => {
 
         const userFavourites = await db.select().from(favouritesTable).where(eq(favouritesTable.userId, userId))
         res.status(200).json(userFavourites)
-        
+
     } catch (error) {
         console.log("Error in adding favourite", error)
         res.status(500).json({ error: "Internal Server Error" })
     }
 })
-
-
 
 // delete favourites
 
